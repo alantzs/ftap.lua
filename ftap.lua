@@ -1,75 +1,88 @@
--- LH RECORDS EXPLOIT | FTAP EDITION
--- STYLE: Dela Gothic One / ListHaten
+-- LH RECORDS | FTAP EXPLOIT V2
+-- Style: ListHaten / Dela Gothic
 
-local Player = game.Players.LocalPlayer
-local CoreGui = game:GetService("CoreGui")
-local RunService = game:GetService("RunService")
+local lp = game.Players.LocalPlayer
+local runService = game:GetService("RunService")
+local userInput = game:GetService("UserInputService")
 
--- Создаем GUI
+-- СОЗДАЕМ ИНТЕРФЕЙС
 local ScreenGui = Instance.new("ScreenGui")
-ScreenGui.Name = "LH_Scripts_FTAP"
-ScreenGui.Parent = CoreGui -- Чтобы не удалялось при смерти
+ScreenGui.Name = "LH_RECORDS_HUB"
+ScreenGui.Parent = game:GetService("CoreGui") -- Чтобы не пропадал
 
-local MainFrame = Instance.new("Frame")
-MainFrame.Size = UDim2.new(0, 350, 0, 400)
-MainFrame.Position = UDim2.new(0.5, -175, 0.5, -200)
-MainFrame.BackgroundColor3 = Color3.fromRGB(35, 0, 110) -- Темно-фиолетовый
-MainFrame.BorderSizePixel = 3
-MainFrame.Active = true
-MainFrame.Draggable = true
-MainFrame.Parent = ScreenGui
+local Main = Instance.new("Frame")
+Main.Name = "Main"
+Main.Parent = ScreenGui
+Main.BackgroundColor3 = Color3.fromRGB(35, 0, 90) -- Тот самый фиолетовый
+Main.BorderSizePixel = 4
+Main.Position = UDim2.new(0.5, -150, 0.5, -200)
+Main.Size = UDim2.new(0, 300, 0, 400)
+Main.Active = true
+Main.Draggable = true -- Можно таскать мышкой
 
+-- Заголовок
 local Title = Instance.new("TextLabel")
-Title.Size = UDim2.new(1, 0, 0, 40)
-Title.Text = "LH SCRIPTS [FTAP]"
-Title.Font = Enum.Font.FredokaOne -- Самый жирный в Роблокс
+Title.Parent = Main
+Title.Size = UDim2.new(1, 0, 0, 50)
+Title.BackgroundColor3 = Color3.fromRGB(20, 0, 60)
+Title.Text = "LH SCRIPTS"
+Title.Font = Enum.Font.FredokaOne -- Самый жирный в Роблоксе
 Title.TextColor3 = Color3.new(1, 1, 1)
-Title.TextSize = 22
-Title.BackgroundColor3 = Color3.fromRGB(20, 0, 80)
-Title.Parent = MainFrame
+Title.TextSize = 25
 
--- Функция создания кнопки-переключателя (Toggle)
-local function CreateToggle(name, pos, func)
+-- КНОПКИ С ФУНКЦИЯМИ
+local function AddButton(name, pos, callback)
     local btn = Instance.new("TextButton")
+    btn.Parent = Main
     btn.Size = UDim2.new(0.9, 0, 0, 45)
     btn.Position = pos
-    btn.BackgroundColor3 = Color3.fromRGB(255, 0, 0) -- Красный (выкл)
-    btn.Text = name .. " [☺]"
+    btn.BackgroundColor3 = Color3.fromRGB(255, 0, 0) -- По дефолту КРАСНЫЙ
     btn.Font = Enum.Font.FredokaOne
-    btn.TextSize = 18
+    btn.Text = name .. " ☹" -- Грустный смайл когда выключен
     btn.TextColor3 = Color3.new(0, 0, 0)
-    btn.Parent = MainFrame
+    btn.TextSize = 18
     
-    local state = false
+    local enabled = false
     btn.MouseButton1Click:Connect(function()
-        state = not state
-        btn.BackgroundColor3 = state and Color3.fromRGB(0, 255, 0) or Color3.fromRGB(255, 0, 0)
-        func(state)
+        enabled = not enabled
+        if enabled then
+            btn.BackgroundColor3 = Color3.fromRGB(0, 255, 0) -- ЗЕЛЕНЫЙ
+            btn.Text = name .. " ☺" -- Улыбка когда включен
+        else
+            btn.BackgroundColor3 = Color3.fromRGB(255, 0, 0) -- КРАСНЫЙ
+            btn.Text = name .. " ☹"
+        end
+        callback(enabled)
     end)
 end
 
--- ЛОГИКА ФУНКЦИЙ
-CreateToggle("Anti-Fling", UDim2.new(0.05, 0, 0.15, 0), function(val)
+-- 1. Anti-Fling (Защита)
+AddButton("Anti-Fling", UDim2.new(0.05, 0, 0.2, 0), function(val)
     _G.AntiFling = val
-    RunService.Stepped:Connect(function()
-        if _G.AntiFling and Player.Character:FindFirstChild("HumanoidRootPart") then
-            Player.Character.HumanoidRootPart.Velocity = Vector3.new(0,0,0)
-            Player.Character.HumanoidRootPart.RotVelocity = Vector3.new(0,0,0)
+    runService.Stepped:Connect(function()
+        if _G.AntiFling and lp.Character and lp.Character:FindFirstChild("HumanoidRootPart") then
+            lp.Character.HumanoidRootPart.Velocity = Vector3.new(0, 0, 0)
+            lp.Character.HumanoidRootPart.RotVelocity = Vector3.new(0, 0, 0)
         end
     end)
 end)
 
-CreateToggle("Super Speed", UDim2.new(0.05, 0, 0.3, 0), function(val)
-    Player.Character.Humanoid.WalkSpeed = val and 100 or 16
+-- 2. Speed (Скорость)
+AddButton("Speed", UDim2.new(0.05, 0, 0.35, 0), function(val)
+    lp.Character.Humanoid.WalkSpeed = val and 100 or 16
 end)
 
-CreateToggle("Infinite Jump (Fly)", UDim2.new(0.05, 0, 0.45, 0), function(val)
-    _G.Fly = val
-    game:GetService("UserInputService").JumpRequest:Connect(function()
-        if _G.Fly then Player.Character.Humanoid:ChangeState("Jumping") end
+-- 3. Fly (Полет через Jump)
+AddButton("Infinite Jump", UDim2.new(0.05, 0, 0.5, 0), function(val)
+    _G.InfJump = val
+    userInput.JumpRequest:Connect(function()
+        if _G.InfJump then lp.Character.Humanoid:ChangeState("Jumping") end
     end)
 end)
 
-CreateToggle("Max FOV", UDim2.new(0.05, 0, 0.6, 0), function(val)
+-- 4. FOV (Вид)
+AddButton("Max FOV", UDim2.new(0.05, 0, 0.65, 0), function(val)
     workspace.CurrentCamera.FieldOfView = val and 120 or 70
 end)
+
+print("LH SCRIPTS LOADED!")
